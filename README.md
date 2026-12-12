@@ -12,10 +12,10 @@
    - 宿主 Agent 看图构造 JSON，配合现成抠图工具 `subject_cutout` 传入遮罩，只需执行**一条固定命令** `scripts/render.py --out <dir> --config-json '<JSON>'`，即可一次性产出 **60fps H.264 MP4 成片**、**6 帧关键画面质检图**与**零外链离线 HyperFrames 工程包**。
 2. **主体 100% 原像素锁定 + 内置多尺度背景修复（方案 A）**：
    - 前景层 `L2..LN` 直接从原图像素与抠图遮罩提取并做边缘去杂色处理，人脸五官与商品材质**零 AI 重绘变形**；
-   - 背景层 `L1` 默认由脚本内置多尺度金字塔扩散 + 纹理修复自动抹除主体残影，并叠加 1.20x 视差安全扩边与景深柔化；同时支持可选接入 Seedream 5.0 Pro 背景补全。
-3. **默认 1080×1920 竖屏与手机端安全区自适应**：
+   - 背景层 `L1` 默认由脚本内置多尺度金字塔扩散 + 边缘 2D 纹理延续自动抹除主体残影，并采用前后 1.10x 同倍率零光晕对齐、复杂背景自适应防漏洞展开与顶部/底部光学暗角衬底；同时支持可选接入 Seedream 5.0 Pro 背景补全。
+3. **默认 1080×1920 竖屏、三区极简大片规范与 540p 移动端高清字号**：
    - 默认输出 `1080×1920`（9:16 竖屏悬浮 3D 舞台卡片），同时支持 `"fullbleed"` 满幅与 `"widescreen"` 16:9 横屏；
-   - 横图或方图输入时自动围绕抠图主体居中安全取景或柔和延展环境，标题超宽自动缩放，多组卖点块自动防碰撞。
+   - 全身远景自动上移取景，主标题锁定上方刊头黄金区并与主体局部立体穿插，针对移动端转码加大卖点与主标语字号并自动避让平台左中动态水印。
 4. **100% 离线开源商业字库与确定性 3D 引擎（零外链过审）**：
    - 包内 `assets/fonts/` 直接内置 **18 款 SIL OFL 1.1 开源商业中英文字体（`.ttf`）**（覆盖高奢衬线、先锋潮牌宽体、球鞋压缩体、3C 科技体、极简无衬线、参数等宽、思源黑/宋及站酷小薇），支持中英混排逐字符基线对齐与 `cmap` 字形覆盖校验；
    - 包内内置 MIT 确定性时间轴 `assets/js/timeline-runtime.js`，彻底移除 `fonts.googleapis.com` 与 `cdn.jsdelivr.net` 外网依赖。
@@ -62,13 +62,9 @@ python3 'scripts/render.py' \
     "motion_style": "showcase",
     "entry_style": "editorial_mask",
     "headline": {"left": "VO", "right": "GUE"},
-    "top_left_tag": "ISSUE 09 // AUTUMN",
-    "top_right_tag": "60FPS SPATIAL",
     "front_blocks": [
-      {"side": "left", "en": "PURE SILK", "cn": "高定真丝廓形", "sub": "原生像素级多层立体景深"},
-      {"side": "right", "en": "STUDIO LIGHT", "cn": "暗夜柔焦光影", "sub": "前后夹心空间文字穿插"}
+      {"side": "right", "en": "PURE SILK", "cn": "高定真丝廓形", "sub": "立体剪裁与柔光垂坠"}
     ],
-    "bottom_left": {"brand": "ATELIER NOIR", "name": "秋冬视觉特辑", "spec": "1080×1920 · 60FPS"},
     "bottom_right": {"cn": "自成锋芒", "en": "TIMELESS EDITION"}
   }'
 ```

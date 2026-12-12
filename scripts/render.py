@@ -52,22 +52,22 @@ ARK_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3"
 
 DEPTH_PRESETS = {
     "low": {
-        "maxX": 18.0, "maxY": 7.0, "levY": 5.0, "levRot": 0.9,
-        "dollyBg": 0.03, "dollyFg": 0.04, "shadowShift": 9.0,
-        "sideRy": -16.0, "explodeSpan": 130.0, "blurL1": 0.6,
-        "orbitRy": 4.5, "orbitRx": 1.6,
+        "maxX": 16.0, "maxY": 6.0, "levY": 5.0, "levRot": 0.9,
+        "dollyBg": -0.008, "dollyFg": 0.018, "shadowShift": 9.0,
+        "sideRy": -14.0, "explodeSpan": 125.0, "blurL1": 0.5,
+        "orbitRy": 4.2, "orbitRx": 1.5,
     },
     "medium": {
-        "maxX": 28.0, "maxY": 11.0, "levY": 9.0, "levRot": 1.6,
-        "dollyBg": -0.04, "dollyFg": 0.07, "shadowShift": 16.0,
-        "sideRy": -24.0, "explodeSpan": 225.0, "blurL1": 1.1,
-        "orbitRy": 7.4, "orbitRx": 2.7,
+        "maxX": 24.0, "maxY": 9.0, "levY": 8.5, "levRot": 1.5,
+        "dollyBg": -0.014, "dollyFg": 0.028, "shadowShift": 15.0,
+        "sideRy": -21.0, "explodeSpan": 195.0, "blurL1": 0.9,
+        "orbitRy": 6.8, "orbitRx": 2.4,
     },
     "high": {
-        "maxX": 44.0, "maxY": 17.0, "levY": 14.0, "levRot": 2.4,
-        "dollyBg": -0.08, "dollyFg": 0.12, "shadowShift": 26.0,
-        "sideRy": -31.0, "explodeSpan": 320.0, "blurL1": 1.7,
-        "orbitRy": 11.2, "orbitRx": 4.0,
+        "maxX": 36.0, "maxY": 13.0, "levY": 13.0, "levRot": 2.2,
+        "dollyBg": -0.022, "dollyFg": 0.042, "shadowShift": 22.0,
+        "sideRy": -27.0, "explodeSpan": 265.0, "blurL1": 1.4,
+        "orbitRy": 10.2, "orbitRx": 3.6,
     },
 }
 
@@ -375,7 +375,8 @@ def validate_and_normalize_config(data: dict, base_dir: Path) -> dict:
 
     cfg["back_blocks"] = norm_blocks(data.get("back_blocks"), "back_blocks", 2)
     raw_front = data.get("front_blocks") if "front_blocks" in data else data.get("blocks")
-    cfg["front_blocks"] = norm_blocks(raw_front, "front_blocks", 3)
+    # Cap foreground selling-point blocks to 2 most impactful items so vertical mobile layout stays clean & breathable
+    cfg["front_blocks"] = norm_blocks(raw_front, "front_blocks", 3)[:2]
 
     cfg["top_left_tag"] = str(data.get("top_left_tag", "")).strip()[:36]
     cfg["top_right_tag"] = str(data.get("top_right_tag", "")).strip()[:36]
@@ -582,29 +583,29 @@ def build_copy_block_sprite(
         im_en = tr.render_line_rgba(
             block["en"].upper(),
             tr.suite["mono"][0],
-            size_px=15,
+            size_px=18,
             color_rgb=accent_rgb,
-            tracking_px=2.1,
-            shadow_blur=8.0,
-            shadow_offset_y=2,
-            shadow_alpha=165,
+            tracking_px=2.2,
+            shadow_blur=10.0,
+            shadow_offset_y=3,
+            shadow_alpha=198,
         )
         lines_im.append(im_en)
 
     if block.get("cn"):
-        cn_size = 28
-        w_est, _ = tr.measure_line(block["cn"], tr.suite["chinese"][0], cn_size, tracking_px=0.8)
+        cn_size = 35
+        w_est, _ = tr.measure_line(block["cn"], tr.suite["chinese"][0], cn_size, tracking_px=1.0)
         if w_est > max_width:
-            cn_size = max(18, int(cn_size * max_width / max(1, w_est)))
+            cn_size = max(22, int(cn_size * max_width / max(1, w_est)))
         im_cn = tr.render_line_rgba(
             block["cn"],
             tr.suite["chinese"][0],
             size_px=cn_size,
             color_rgb=(255, 255, 255),
-            tracking_px=0.8,
-            shadow_blur=11.0,
+            tracking_px=1.0,
+            shadow_blur=13.0,
             shadow_offset_y=4,
-            shadow_alpha=178,
+            shadow_alpha=210,
         )
         lines_im.append(im_cn)
 
@@ -612,27 +613,27 @@ def build_copy_block_sprite(
         # Allow explicit \n or soft two-line split if wider than max_width
         sub_lines = [s.strip() for s in str(block["sub"]).splitlines() if s.strip()]
         for sl in sub_lines[:2]:
-            sub_sz = 15
-            w_est, _ = tr.measure_line(sl, tr.suite["spec"][0], sub_sz, tracking_px=0.4)
+            sub_sz = 19
+            w_est, _ = tr.measure_line(sl, tr.suite["spec"][0], sub_sz, tracking_px=0.5)
             if w_est > max_width:
-                sub_sz = max(12, int(sub_sz * max_width / max(1, w_est)))
+                sub_sz = max(14, int(sub_sz * max_width / max(1, w_est)))
             im_sub = tr.render_line_rgba(
                 sl,
                 tr.suite["spec"][0],
                 size_px=sub_sz,
-                color_rgb=(238, 244, 255),
-                alpha=232,
-                tracking_px=0.4,
-                shadow_blur=8.0,
-                shadow_offset_y=2,
-                shadow_alpha=160,
+                color_rgb=(244, 248, 255),
+                alpha=244,
+                tracking_px=0.5,
+                shadow_blur=10.0,
+                shadow_offset_y=3,
+                shadow_alpha=192,
             )
             lines_im.append(im_sub)
 
     if not lines_im:
         return Image.new("RGBA", (4, 4), (0, 0, 0, 0))
 
-    gap = 4
+    gap = 5
     inner_w = max(im.width for im in lines_im)
     inner_h = sum(im.height for im in lines_im) + gap * (len(lines_im) - 1)
 
@@ -660,45 +661,19 @@ def build_copy_block_sprite(
 def build_footer_left_sprite(tr: MixedFontRenderer, bl: dict, accent_rgb: tuple[int, int, int], max_w: int) -> Image.Image:
     rows: list[Image.Image] = []
     if bl.get("brand"):
-        rows.append(tr.render_line_rgba(bl["brand"].upper(), tr.suite["mono"][0], 13, accent_rgb, tracking_px=2.3, shadow_blur=7, shadow_offset_y=2))
+        rows.append(tr.render_line_rgba(bl["brand"].upper(), tr.suite["mono"][0], 16, accent_rgb, tracking_px=2.3, shadow_blur=9, shadow_offset_y=3, shadow_alpha=195))
     if bl.get("name"):
-        sz = 22
-        w_est, _ = tr.measure_line(bl["name"], tr.suite["chinese"][0], sz, 0.6)
+        sz = 27
+        w_est, _ = tr.measure_line(bl["name"], tr.suite["chinese"][0], sz, 0.8)
         if w_est > max_w:
-            sz = max(15, int(sz * max_w / max(1, w_est)))
-        rows.append(tr.render_line_rgba(bl["name"], tr.suite["chinese"][0], sz, (255, 255, 255), tracking_px=0.6, shadow_blur=10, shadow_offset_y=3))
+            sz = max(18, int(sz * max_w / max(1, w_est)))
+        rows.append(tr.render_line_rgba(bl["name"], tr.suite["chinese"][0], sz, (255, 255, 255), tracking_px=0.8, shadow_blur=12, shadow_offset_y=4, shadow_alpha=205))
     if bl.get("spec"):
-        sz = 14
-        w_est, _ = tr.measure_line(bl["spec"], tr.suite["spec"][0], sz, 0.3)
+        sz = 17
+        w_est, _ = tr.measure_line(bl["spec"], tr.suite["spec"][0], sz, 0.4)
         if w_est > max_w:
-            sz = max(11, int(sz * max_w / max(1, w_est)))
-        rows.append(tr.render_line_rgba(bl["spec"], tr.suite["spec"][0], sz, (232, 241, 255), alpha=224, tracking_px=0.3, shadow_blur=7, shadow_offset_y=2))
-    if not rows:
-        return Image.new("RGBA", (2, 2), (0, 0, 0, 0))
-    w = max(r.width for r in rows)
-    h = sum(r.height for r in rows) + 3 * (len(rows) - 1)
-    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    y = 0
-    for r in rows:
-        out.alpha_composite(r, (0, y))
-        y += r.height + 3
-    return out
-
-
-def build_footer_right_sprite(tr: MixedFontRenderer, br: dict, accent_rgb: tuple[int, int, int], max_w: int) -> Image.Image:
-    rows: list[Image.Image] = []
-    if br.get("cn"):
-        sz = 42
-        w_est, _ = tr.measure_line(br["cn"], tr.suite["slogan"][0], sz, 2.0)
-        if w_est > max_w:
-            sz = max(24, int(sz * max_w / max(1, w_est)))
-        rows.append(tr.render_line_rgba(br["cn"], tr.suite["slogan"][0], sz, (255, 255, 255), tracking_px=2.0, shadow_blur=13, shadow_offset_y=4, shadow_alpha=185))
-    if br.get("en"):
-        sz = 13
-        w_est, _ = tr.measure_line(br["en"].upper(), tr.suite["mono"][0], sz, 2.1)
-        if w_est > max_w:
-            sz = max(10, int(sz * max_w / max(1, w_est)))
-        rows.append(tr.render_line_rgba(br["en"].upper(), tr.suite["mono"][0], sz, accent_rgb, tracking_px=2.1, shadow_blur=7, shadow_offset_y=2))
+            sz = max(13, int(sz * max_w / max(1, w_est)))
+        rows.append(tr.render_line_rgba(bl["spec"], tr.suite["spec"][0], sz, (240, 246, 255), alpha=238, tracking_px=0.4, shadow_blur=9, shadow_offset_y=3, shadow_alpha=190))
     if not rows:
         return Image.new("RGBA", (2, 2), (0, 0, 0, 0))
     w = max(r.width for r in rows)
@@ -706,8 +681,34 @@ def build_footer_right_sprite(tr: MixedFontRenderer, br: dict, accent_rgb: tuple
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     y = 0
     for r in rows:
-        out.alpha_composite(r, (w - r.width, y))
+        out.alpha_composite(r, (0, y))
         y += r.height + 4
+    return out
+
+
+def build_footer_right_sprite(tr: MixedFontRenderer, br: dict, accent_rgb: tuple[int, int, int], max_w: int) -> Image.Image:
+    rows: list[Image.Image] = []
+    if br.get("cn"):
+        sz = 50
+        w_est, _ = tr.measure_line(br["cn"], tr.suite["slogan"][0], sz, 2.2)
+        if w_est > max_w:
+            sz = max(28, int(sz * max_w / max(1, w_est)))
+        rows.append(tr.render_line_rgba(br["cn"], tr.suite["slogan"][0], sz, (255, 255, 255), tracking_px=2.2, shadow_blur=15, shadow_offset_y=5, shadow_alpha=210))
+    if br.get("en"):
+        sz = 16
+        w_est, _ = tr.measure_line(br["en"].upper(), tr.suite["mono"][0], sz, 2.2)
+        if w_est > max_w:
+            sz = max(12, int(sz * max_w / max(1, w_est)))
+        rows.append(tr.render_line_rgba(br["en"].upper(), tr.suite["mono"][0], sz, accent_rgb, tracking_px=2.2, shadow_blur=9, shadow_offset_y=3, shadow_alpha=195))
+    if not rows:
+        return Image.new("RGBA", (2, 2), (0, 0, 0, 0))
+    w = max(r.width for r in rows)
+    h = sum(r.height for r in rows) + 5 * (len(rows) - 1)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    y = 0
+    for r in rows:
+        out.alpha_composite(r, (w - r.width, y))
+        y += r.height + 5
     return out
 
 
@@ -1336,23 +1337,23 @@ def write_offline_hyperframes_bundle(
     }}
     .copy-block {{ position: absolute; max-width: {int(poster_w * 0.44)}px; will-change: transform, opacity; }}
     .copy-pill {{ background: rgba(10,14,24,0.54); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; padding: 12px 16px; }}
-    .cb-en {{ font-family: '{css_mono}', '{css_cn}', monospace; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; color: {accent_hex}; text-shadow: 0 2px 10px rgba(0,0,0,0.55); }}
-    .cb-cn {{ font-family: '{css_cn}', sans-serif; font-size: 27px; font-weight: 800; color: #ffffff; margin-top: 4px; text-shadow: 0 4px 16px rgba(0,0,0,0.65); }}
-    .cb-sub {{ font-family: '{css_spec}', '{css_cn}', sans-serif; font-size: 14px; color: rgba(242,247,255,0.9); margin-top: 4px; line-height: 1.42; text-shadow: 0 2px 10px rgba(0,0,0,0.55); }}
+    .cb-en {{ font-family: '{css_mono}', '{css_cn}', monospace; font-size: 18px; font-weight: 700; letter-spacing: 0.14em; color: {accent_hex}; text-shadow: 0 3px 12px rgba(0,0,0,0.72); }}
+    .cb-cn {{ font-family: '{css_cn}', sans-serif; font-size: 35px; font-weight: 800; color: #ffffff; margin-top: 5px; text-shadow: 0 4px 18px rgba(0,0,0,0.78); }}
+    .cb-sub {{ font-family: '{css_spec}', '{css_cn}', sans-serif; font-size: 19px; color: rgba(244,248,255,0.95); margin-top: 5px; line-height: 1.42; text-shadow: 0 3px 12px rgba(0,0,0,0.72); }}
     .corner-tag {{
       position: absolute; top: {pad_top}px; font-family: '{css_mono}', '{css_cn}', monospace;
-      font-size: 13px; font-weight: 700; letter-spacing: 0.14em; color: rgba(255,255,255,0.92);
-      text-shadow: 0 2px 12px rgba(0,0,0,0.55); will-change: transform, opacity;
+      font-size: 17px; font-weight: 700; letter-spacing: 0.14em; color: rgba(248,250,255,0.96);
+      text-shadow: 0 3px 14px rgba(0,0,0,0.72); will-change: transform, opacity;
     }}
     .corner-tag.top-left {{ left: {pad_x}px; }}
     .corner-tag.top-right {{ right: {pad_x}px; text-align: right; }}
     .bot-left {{ position: absolute; left: {pad_x}px; bottom: {pad_bot}px; will-change: transform, opacity; }}
-    .pm-brand {{ font-family: '{css_mono}', monospace; font-size: 12px; letter-spacing: 0.18em; color: {accent_hex}; }}
-    .pm-name {{ font-family: '{css_cn}', sans-serif; font-size: 21px; font-weight: 800; color: #ffffff; margin-top: 3px; text-shadow: 0 3px 14px rgba(0,0,0,0.65); }}
-    .pm-spec {{ font-family: '{css_spec}', '{css_cn}', sans-serif; font-size: 13px; color: rgba(235,244,255,0.86); margin-top: 3px; }}
+    .pm-brand {{ font-family: '{css_mono}', monospace; font-size: 16px; letter-spacing: 0.18em; color: {accent_hex}; }}
+    .pm-name {{ font-family: '{css_cn}', sans-serif; font-size: 27px; font-weight: 800; color: #ffffff; margin-top: 4px; text-shadow: 0 4px 16px rgba(0,0,0,0.75); }}
+    .pm-spec {{ font-family: '{css_spec}', '{css_cn}', sans-serif; font-size: 17px; color: rgba(240,246,255,0.92); margin-top: 4px; }}
     .bot-right {{ position: absolute; right: {pad_x}px; bottom: {pad_bot}px; text-align: right; will-change: transform, opacity; }}
-    .slogan-cn {{ font-family: '{css_slogan}', '{css_cn}', sans-serif; font-size: 40px; font-weight: 900; letter-spacing: 0.05em; color: #ffffff; line-height: 1.05; text-shadow: 0 6px 22px rgba(0,0,0,0.68); }}
-    .slogan-en {{ font-family: '{css_mono}', monospace; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: {accent_hex}; margin-top: 5px; text-shadow: 0 2px 10px rgba(0,0,0,0.55); }}
+    .slogan-cn {{ font-family: '{css_slogan}', '{css_cn}', sans-serif; font-size: 50px; font-weight: 900; letter-spacing: 0.05em; color: #ffffff; line-height: 1.05; text-shadow: 0 6px 24px rgba(0,0,0,0.78); }}
+    .slogan-en {{ font-family: '{css_mono}', monospace; font-size: 16px; font-weight: 700; letter-spacing: 0.16em; color: {accent_hex}; margin-top: 6px; text-shadow: 0 3px 12px rgba(0,0,0,0.72); }}
   </style>
 </head>
 <body>
@@ -1398,7 +1399,7 @@ def write_offline_hyperframes_bundle(
         const ty = st.camY * DEPTH.maxY * p.norm;
 
         if (p.kind === 'image' && item.img) {{
-          const baseScale = p.is_bg ? 1.20 : 1.08;
+          const baseScale = 1.10;
           const dollyDelta = p.is_bg ? DEPTH.dollyBg * st.dolly : DEPTH.dollyFg * ((p.norm + 1) * 0.5) * st.dolly;
           const sc = baseScale + dollyDelta;
           let levY = 0, levR = 0;
@@ -1731,10 +1732,11 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
 
     if seedream_bg is not None:
         clean_bg_full = seedream_bg
+        bg_complexity = 0.0
         bg_meta = seedream_info or {"provider": "seedream", "original_bg_locked": True}
     else:
-        clean_bg_full = lb.synthesize_clean_background(src_arr, union_alpha)
-        bg_meta = {"provider": "builtin-multiscale-inpaint", "original_bg_locked": True}
+        clean_bg_full, bg_complexity = lb.synthesize_clean_background(src_arr, union_alpha)
+        bg_meta = {"provider": "builtin-multiscale-inpaint", "original_bg_locked": True, "bg_complexity": bg_complexity}
 
     fg_rgbas_full = [lb.defringe_foreground_rgba(src_arr, a) for a in disjoint_alphas]
 
@@ -1762,6 +1764,24 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
     bg_card, fg_cards, frame_meta = lb.frame_layers_to_target(clean_bg_full, fg_rgbas_full, poster_w, poster_h)
     orig_framed_bg, _, _ = lb.frame_layers_to_target(src_arr, fg_rgbas_full, poster_w, poster_h)
 
+    # Apply subtle optical top masthead & bottom footer editorial scrim onto L1 ONLY when photo highlights are bright/busy,
+    # keeping hero foreground L2 100% bright while guaranteeing effortless white-text legibility over sunlit leaves/sky!
+    top_band_h = max(32, int(round(poster_h * 0.28)))
+    bot_band_h = max(32, int(round(poster_h * 0.22)))
+    luma_card = 0.299 * bg_card[:, :, 0].astype(np.float32) + 0.587 * bg_card[:, :, 1].astype(np.float32) + 0.114 * bg_card[:, :, 2].astype(np.float32)
+    top_p88 = float(np.percentile(luma_card[:top_band_h, :], 88))
+    bot_p88 = float(np.percentile(luma_card[poster_h - bot_band_h :, :], 88))
+    scrim_mult = np.ones((poster_h, 1, 1), dtype=np.float32)
+    if top_p88 > 125.0:
+        top_strength = min(0.42, max(0.14, (top_p88 - 105.0) / 310.0))
+        t_curve = 0.5 * (1.0 + np.cos(np.linspace(0.0, math.pi, top_band_h, dtype=np.float32)))
+        scrim_mult[:top_band_h, 0, 0] *= (1.0 - top_strength * t_curve)
+    if bot_p88 > 125.0 and (cfg["bottom_left"] or cfg["bottom_right"]):
+        bot_strength = min(0.38, max(0.12, (bot_p88 - 105.0) / 330.0))
+        b_curve = 0.5 * (1.0 - np.cos(np.linspace(0.0, math.pi, bot_band_h, dtype=np.float32)))
+        scrim_mult[poster_h - bot_band_h :, 0, 0] *= (1.0 - bot_strength * b_curve)
+    bg_card = np.clip(bg_card.astype(np.float32) * scrim_mult, 0.0, 255.0).astype(np.uint8)
+
     # Save Layers QA sheet
     qa_layers_path = work_dir / "qa_layers.png"
     layer_stats = save_layers_qa_sheet(qa_layers_path, orig_framed_bg, bg_card, fg_cards)
@@ -1778,38 +1798,43 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
 
     hl_cfg = cfg["headline"]
     hl_text_full = hl_cfg["left"] + hl_cfg["right"]
-    default_hl_size = int(round(poster_w * 0.25))
+    default_hl_size = int(round(poster_w * 0.275))
     req_hl_size = int(hl_cfg["font_size"]) if hl_cfg.get("font_size") else default_hl_size
-    req_hl_size = max(44, min(int(poster_w * 0.36), req_hl_size))
+    req_hl_size = max(52, min(int(poster_w * 0.36), req_hl_size))
 
     # Measure & auto-fit headline so it NEVER clips horizontally
     est_w, _ = tr.measure_line(hl_text_full, suite["display"][0], req_hl_size, tracking_px=-1.5)
     if est_w > safe_inner_w:
-        req_hl_size = max(38, int(math.floor(req_hl_size * (safe_inner_w / float(est_w)) * 0.96)))
+        req_hl_size = max(44, int(math.floor(req_hl_size * (safe_inner_w / float(est_w)) * 0.96)))
 
     hl_color_rgb = parse_hex_color(hl_cfg["color"], "headline.color")
     sp_hl_left = tr.render_line_rgba(
-        hl_cfg["left"], suite["display"][0], req_hl_size, hl_color_rgb, tracking_px=-1.2, shadow_blur=15.0, shadow_offset_y=6, shadow_alpha=170
+        hl_cfg["left"], suite["display"][0], req_hl_size, hl_color_rgb, tracking_px=-1.2, shadow_blur=17.0, shadow_offset_y=6, shadow_alpha=195
     ) if hl_cfg["left"] else Image.new("RGBA", (2, 2), (0, 0, 0, 0))
     sp_hl_right = tr.render_line_rgba(
-        hl_cfg["right"], suite["display"][0], req_hl_size, hl_color_rgb, tracking_px=-1.2, shadow_blur=15.0, shadow_offset_y=6, shadow_alpha=170
+        hl_cfg["right"], suite["display"][0], req_hl_size, hl_color_rgb, tracking_px=-1.2, shadow_blur=17.0, shadow_offset_y=6, shadow_alpha=195
     ) if hl_cfg["right"] else Image.new("RGBA", (2, 2), (0, 0, 0, 0))
 
-    hl_gap = 12 if (hl_cfg["left"].endswith(" ") or hl_cfg["right"].startswith(" ")) else 2
+    hl_gap = 14 if (hl_cfg["left"].endswith(" ") or hl_cfg["right"].startswith(" ")) else 2
     hl_total_w = sp_hl_left.width + (hl_gap if (hl_cfg["left"] and hl_cfg["right"]) else 0) + sp_hl_right.width
     hl_max_h = max(sp_hl_left.height, sp_hl_right.height)
 
-    # Smart silhouette-aware vertical headline placement (creates readable 15%-35% sandwich occlusion with hero top)
+    # Editorial Masthead Rule: keep headline locked in the upper masthead golden zone (top 6%..19.5%)
+    # instead of sinking to the middle of the frame on full-body wide shots!
     subj_top_norm = frame_meta["subject_box_in_card"][1]
     if hl_cfg.get("top_px") is not None:
         hl_top_px = int(hl_cfg["top_px"])
     elif hl_cfg.get("top_ratio") is not None:
         hl_top_px = int(round(float(hl_cfg["top_ratio"]) * poster_h))
     else:
-        ideal_top = int(round(subj_top_norm * poster_h - hl_max_h * 0.56))
-        min_top = pad_top + (28 if (cfg["top_left_tag"] or cfg["top_right_tag"]) else 6)
-        max_top = int(round(poster_h * 0.34))
-        hl_top_px = max(min_top, min(max_top, ideal_top))
+        min_top = pad_top + (34 if (cfg["top_left_tag"] or cfg["top_right_tag"]) else 8)
+        max_top = int(round(poster_h * 0.22))
+        if subj_top_norm <= 0.33:
+            ideal_top = int(round(subj_top_norm * poster_h - hl_max_h * 0.56))
+        else:
+            # Distant environmental subject: anchor prominently in upper magazine masthead zone
+            ideal_top = int(round(poster_h * 0.115))
+        hl_top_px = max(min_top, min(max(min_top, max_top), ideal_top))
 
     hl_x_left = int(round((poster_w - hl_total_w) * 0.5))
     hl_x_right = hl_x_left + sp_hl_left.width + (hl_gap if (hl_cfg["left"] and hl_cfg["right"]) else 0)
@@ -1821,14 +1846,20 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
         "color": hl_cfg["color"],
     }
 
-    # Resolve corner tags & footers
+    # Anti-clutter guardrail: if >=4 copy zones are already populated and both top corner tags were filled,
+    # keep only top_left_tag so the upper masthead breathes like a luxury cover.
+    active_zones = int(bool(cfg["front_blocks"])) + len(cfg["front_blocks"]) + int(bool(cfg["bottom_left"])) + int(bool(cfg["bottom_right"]))
+    eff_tr_tag = "" if (cfg["top_left_tag"] and cfg["top_right_tag"] and active_zones >= 3) else cfg["top_right_tag"]
+    cfg["top_right_tag"] = eff_tr_tag
+
+    # Resolve corner tags & footers (tuned for 540x960 mobile transcode legibility)
     sp_tl = (
-        tr.render_line_rgba(cfg["top_left_tag"].upper(), suite["mono"][0], 14, (245, 248, 255), alpha=238, tracking_px=1.9, shadow_blur=7, shadow_offset_y=2)
+        tr.render_line_rgba(cfg["top_left_tag"].upper(), suite["mono"][0], 17, (248, 250, 255), alpha=245, tracking_px=2.0, shadow_blur=9, shadow_offset_y=3, shadow_alpha=198)
         if cfg["top_left_tag"] else None
     )
     sp_tr = (
-        tr.render_line_rgba(cfg["top_right_tag"].upper(), suite["mono"][0], 14, (245, 248, 255), alpha=238, tracking_px=1.9, shadow_blur=7, shadow_offset_y=2)
-        if cfg["top_right_tag"] else None
+        tr.render_line_rgba(eff_tr_tag.upper(), suite["mono"][0], 17, (248, 250, 255), alpha=245, tracking_px=2.0, shadow_blur=9, shadow_offset_y=3, shadow_alpha=198)
+        if eff_tr_tag else None
     )
 
     footer_max_w = int(round(safe_inner_w * 0.48))
@@ -1837,11 +1868,12 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
 
     footer_reserved_y = poster_h - pad_bot - max(sp_bl.height if sp_bl else 0, sp_br.height if sp_br else 0) - 24
 
-    def layout_block_sprites(blocks: list[dict], base_ratio: float) -> tuple[list[dict], list[tuple[np.ndarray, int, int, str]]]:
+    def layout_block_sprites(blocks: list[dict], base_ratio: float, is_front: bool = False) -> tuple[list[dict], list[tuple[np.ndarray, int, int, str]]]:
         resolved_list: list[dict] = []
         sprites_out: list[tuple[np.ndarray, int, int, str]] = []
         next_free_y = {"left": max(pad_top + 40, hl_top_px + int(hl_max_h * 0.85)), "right": max(pad_top + 40, hl_top_px + int(hl_max_h * 0.85))}
         max_blk_w = int(round(safe_inner_w * 0.45))
+        is_portrait = (poster_h >= poster_w)
         for idx, blk in enumerate(blocks):
             sp_im = build_copy_block_sprite(tr, blk, accent_rgb, max_blk_w)
             side = blk["side"]
@@ -1850,7 +1882,9 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
             elif blk.get("top_ratio") is not None:
                 ty = int(round(float(blk["top_ratio"]) * poster_h))
             else:
-                ty = int(round(poster_h * (base_ratio + idx * 0.14)))
+                # In vertical mobile videos, keep auto left-side blocks below 0.57 to avoid platform middle-left watermarks
+                side_base = (0.58 if (is_front and is_portrait and side == "left") else (0.52 if (is_front and is_portrait) else base_ratio))
+                ty = int(round(poster_h * (side_base + idx * 0.14)))
             ty = max(next_free_y[side], min(footer_reserved_y - sp_im.height, ty))
             next_free_y[side] = ty + sp_im.height + 18
             tx = (poster_w - pad_x - sp_im.width) if side == "right" else pad_x
@@ -1860,8 +1894,8 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
             sprites_out.append((to_premultiplied(np.array(sp_im, dtype=np.uint8)), tx, ty, side))
         return resolved_list, sprites_out
 
-    back_blocks_resolved, back_block_sprites = layout_block_sprites(cfg["back_blocks"], 0.34)
-    front_blocks_resolved, front_block_sprites = layout_block_sprites(cfg["front_blocks"], 0.45)
+    back_blocks_resolved, back_block_sprites = layout_block_sprites(cfg["back_blocks"], 0.34, is_front=False)
+    front_blocks_resolved, front_block_sprites = layout_block_sprites(cfg["front_blocks"], 0.52, is_front=True)
 
     # 6. Build Ordered Z-Plates (Strictly Monotonic Z, Zero Plane Intersection)
     n_layers = 1 + len(fg_cards)
@@ -1901,10 +1935,18 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
             "kind": "text_front",
             "id": "plateFront",
             "rimId": "rimFront",
-            "norm": 1.18,
+            "norm": 1.34,
         })
 
-    depth = DEPTH_PRESETS[cfg["depth_intensity"]]
+    depth = dict(DEPTH_PRESETS[cfg["depth_intensity"]])
+    # When using builtin non-AI background inpaint on high-complexity scenes (foliage, cafe chairs, street clutter),
+    # tighten photo-to-photo explosion span so L1 only reveals the crisp texture-cloned rim (zero blurry hole),
+    # while plateFront (norm=1.34) still delivers dramatic 4-plate 3D glass separation!
+    if seedream_bg is None and bg_complexity >= 0.26:
+        atten_factor = 1.0 - 0.32 * min(1.0, (bg_complexity - 0.22) / 0.65)
+        depth["sideRy"] = round(depth["sideRy"] * max(0.72, atten_factor), 2)
+        depth["explodeSpan"] = round(depth["explodeSpan"] * max(0.68, atten_factor), 1)
+        depth["maxX"] = round(depth["maxX"] * max(0.76, atten_factor), 1)
 
     # 7. Write Offline HyperFrames HTML Bundle (Zero External Network Calls)
     bundle_meta = write_offline_hyperframes_bundle(
@@ -2067,7 +2109,7 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
             warp_and_composite_plate(frame, card_shadow_premult, sh_corners)
 
         hero_norm = -1.0 + 2.0 * (hero_idx - 1) / max(1, n_layers - 1)
-        hero_sc = 1.08 + depth["dollyFg"] * ((hero_norm + 1.0) * 0.5) * st["dolly"]
+        hero_sc = 1.10 + depth["dollyFg"] * ((hero_norm + 1.0) * 0.5) * st["dolly"]
         max_upward_shift = -poster_h * (hero_sc - 1.0) * 0.48
         hero_tx = st["camX"] * depth["maxX"] * hero_norm
         raw_hero_ty = st["camY"] * depth["maxY"] * hero_norm + (math.sin(st["levPhase"]) * depth["levY"] if cfg["levitate_hero"] else 0.0)
@@ -2092,11 +2134,13 @@ def run_pipeline(cfg: dict, out_dir: Path) -> tuple[dict, int]:
                     else:
                         w_i = int(round(b_blend * 255))
                         src_pre = ((l1_sharp_pre.astype(np.uint16) * (255 - w_i) + l1_blur_pre.astype(np.uint16) * w_i + 127) // 255).astype(np.uint8)
-                    sc = 1.20 + depth["dollyBg"] * st["dolly"]
-                    eff_ty, lev_r = ty, 0.0
+                    # Unified 1.10 base scale matches foreground at camX=0 so zero inpaint halo ever leaks in front view!
+                    sc = 1.10 + depth["dollyBg"] * st["dolly"]
+                    eff_ty = max(-poster_h * (sc - 1.0) * 0.48, ty) if touches_bottom else ty
+                    lev_r = 0.0
                 else:
                     src_pre = fg_pre_list[l_idx - 2]
-                    sc = 1.08 + depth["dollyFg"] * ((p["norm"] + 1.0) * 0.5) * st["dolly"]
+                    sc = 1.10 + depth["dollyFg"] * ((p["norm"] + 1.0) * 0.5) * st["dolly"]
                     if p["is_hero"] and cfg["levitate_hero"]:
                         lev_y = math.sin(st["levPhase"]) * depth["levY"]
                         lev_r = math.cos(st["levPhase"] * 0.7) * depth["levRot"]

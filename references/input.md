@@ -9,13 +9,13 @@ Agent 观察原图后直接构造 JSON 对象传入 `--config-json`，不要求�
 | `source` | **必填** | 原图在沙箱中的真实相对路径（如 `"inputs/source.jpg"`）；脚本自动按 EXIF 校正方向。 |
 | `mask` | **单主体必填** | `subject_cutout` 导出的抠图文件路径（灰度遮罩或透明 RGBA PNG），须与原图等尺寸、同位置。与 `masks` 二选一。 |
 | `masks` | 多层景深可选 | 1～4 个抠图路径组成的数组，按**从远（中景）到近（最前景主主体）**排列；脚本自动做遮挡差集防重影。 |
-| `headline` | **必填** | 后置夹心大标题。支持字符串（如 `"VOGUE"`）或对象 `{"left": "VO", "right": "GUE", "top_ratio": 0.12, "font_size": 210, "color": "#FFFFFF"}`。总长不超过 26 字符；超出安全宽度时脚本自动缩小字号防裁切；省略 `top_ratio`/`top_px` 时自动按主体头顶位置计算最佳穿插高度。 |
-| `front_blocks` | 推荐填写 | 前景悬浮卖点数组（0～3 项），每项格式：`{"side": "left"\|"right", "top_ratio": 0.46, "en": "TITANIUM FRAME", "cn": "航空级钛金属镜架", "sub": "14.2g 超轻无感佩戴", "pill": false}`。`pill: true` 可开启毛玻璃胶囊底板。脚本自动防止同侧上下碰撞。 |
-| `back_blocks` | 可选 | 后置层辅助文案数组（0～2 项），结构同 `front_blocks`，默认省略。 |
-| `top_left_tag` | 可选 | 左上角微型参数/刊号角标字符串（最多 36 字符），如 `"ISSUE 09 // AUTUMN"`。 |
-| `top_right_tag` | 可选 | 右上角微型参数角标字符串（最多 36 字符），如 `"60FPS SPATIAL EDITION"`。 |
-| `bottom_left` | 可选 | 左下角品牌与规格对象：`{"brand": "AERO LAB", "name": "零感光学系列", "spec": "POLARIZED UV400 · TITANIUM"}`。 |
-| `bottom_right` | 可选 | 右下角商业主标语对象：`{"cn": "轻若无物", "en": "BEYOND GRAVITY"}`。 |
+| `headline` | **必填** | 顶部后置大刊头。支持字符串（如 `"VOGUE"`）或对象 `{"left": "VO", "right": "GUE"}`。建议 4～10 个字母或 2～4 个汉字（总长不超过 26 字符）；省略 `top_ratio`/`top_px` 时脚本自动锚定在上方刊头黄金区（`6%~22%`）并与主体顶部产生自然穿插。 |
+| `front_blocks` | 推荐 **1 项**（最多 2 项） | 前景悬浮核心卖点数组，优先只放 **1 组**在画面留白最干净的一侧（优先 `"side": "right"` 或中下部以天然避开短视频平台左中动态水印）：`[{"side": "right", "en": "PURE SILK", "cn": "高定真丝廓形", "sub": "立体剪裁与柔光垂坠"}]`。背景纹理较杂时可设 `"pill": true` 开启半透毛玻璃衬底。 |
+| `back_blocks` | 默认省略 | 后置层辅助文案数组（0～2 项），仅在特殊夹心版式需要时使用。 |
+| `top_left_tag` | 可选（精炼单角标） | 左上角微型品牌/刊号角标（如 `"ATELIER // 09"`），已有 `front_blocks` 时可省略。 |
+| `top_right_tag` | **默认省略** | 右上角角标，默认不填以保持顶部呼吸感。 |
+| `bottom_left` | **默认省略** | 左下角规格栏 `{"brand": "...", "name": "...", "spec": "..."}`；已有 `bottom_right` 时默认省略，严禁写入 `"1080P · 60FPS"` 等视频格式字样。 |
+| `bottom_right` | 推荐填写 | 右下角强力商业主标语：`{"cn": "自在松弛", "en": "TIMELESS VIBE"}`（中文建议 4 字以内，醒目有力）。 |
 | `canvas_mode` | 可选 | 默认 **`"vertical"`**（`1080×1920` 竖屏舞台悬浮卡片，适配手机观看）；可选 `"fullbleed"`（`1080×1920` 竖屏满画幅无边框）或 `"widescreen"`（`1920×1080` 横屏舞台）。 |
 | `orientation` | 可选 | 仅在 `canvas_mode: "fullbleed"` 时生效：默认 `"vertical"`（`1080×1920`），可选 `"landscape"`（`1920×1080`）或 `"auto"`。 |
 | `stage_theme` | 可选 | 默认 `"dark"`（暗黑高光辐射棚拍底）；可选 `"apple-gray"`（苹果浅银灰棚拍底）。 |
@@ -60,12 +60,12 @@ python3 '<包路径>/scripts/render.py' --out '<工作区内本次输出目录>'
 - 整个 JSON 对象作为单个命令行参数传递。Bash 外层用单引号包裹；JSON 字符串统一用双引号；若英文文案中含撇号 `'`，在 Shell 单引号内必须写为 `'\''`。
 - 兼容接口（仅供本地离线测试）：`--config <json文件路径>` 或 `--config -`（标准输入）。端内执行统一使用 `--config-json`。
 
-### 调用示例
+### 调用示例（三区极简大片推荐结构）
 
 ```bash
 python3 'skills/banana3-3d-poster/scripts/render.py' \
   --out 'poster_task_01' \
-  --config-json '{"source":"poster_task_01/in/photo.jpg","mask":"poster_task_01/in/mask.png","canvas_mode":"vertical","stage_theme":"dark","font_style":"editorial","depth_intensity":"medium","motion_style":"showcase","entry_style":"editorial_mask","headline":{"left":"VO","right":"GUE"},"top_left_tag":"AUTUMN // ISSUE 09","top_right_tag":"SPATIAL EDITION","front_blocks":[{"side":"left","en":"SILK TAILORING","cn":"高定真丝廓形","sub":"立体剪裁与柔光垂坠质感"},{"side":"right","en":"PURE LIGHT","cn":"暗夜柔焦光影","sub":"原生像素级多层景深"}],"bottom_left":{"brand":"ATELIER NOIR","name":"秋冬高定特辑","spec":"1080P · 60FPS 3D MOTION"},"bottom_right":{"cn":"自成锋芒","en":"TIMELESS SILHOUETTE"}}'
+  --config-json '{"source":"poster_task_01/in/photo.jpg","mask":"poster_task_01/in/mask.png","canvas_mode":"vertical","stage_theme":"dark","font_style":"editorial","depth_intensity":"medium","motion_style":"showcase","entry_style":"editorial_mask","headline":{"left":"VO","right":"GUE"},"front_blocks":[{"side":"left","en":"SILK TAILORING","cn":"高定真丝廓形","sub":"立体剪裁与柔光垂坠"}],"bottom_right":{"cn":"自成锋芒","en":"TIMELESS SILHOUETTE"}}'
 ```
 
 ---
@@ -100,7 +100,7 @@ python3 'skills/banana3-3d-poster/scripts/render.py' \
 
 ## 可选背景补全
 
-默认情况下（省略 `background` 或 `{"mode": "auto"}`），固定脚本在同一命令内通过多尺度金字塔扩散与边缘修复自动消除 `L1` 中的主体轮廓，并配合 1.20x 安全扩边与景深光学柔化，无需额外调用生图模型即可在 1 次沙箱命令内完成高质量合成。
+默认情况下（省略 `background` 或 `{"mode": "auto"}`），固定脚本在同一命令内通过多尺度金字塔扩散与边缘 2D 纹理延续自动消除 `L1` 中的主体轮廓，并配合前后 1.10x 同倍率零光晕对齐与光学景深柔化，无需额外调用生图模型即可在 1 次沙箱命令内完成高质量合成。
 
 仅当用户明确要求大幅度爆炸视角且主体占据画面核心大面积复杂结构、需要用生成模型补全完整背景纹理时，可传入 `"background": {"mode": "seedream", "scene": "<简短描述主体背后接触的真实背景材质与光线>"}`：
 1. 若沙箱已配置 `ARK_API_KEY`（或 `SEEDREAM_API_KEY`）与模型 ID，脚本内部自动请求一次并锁死非主体区原图像素；

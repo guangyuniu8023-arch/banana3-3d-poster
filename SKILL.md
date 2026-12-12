@@ -12,8 +12,8 @@ license: "MIT"
 
 ## 执行
 
-1. **看图并规划 5 维商业排版 JSON。** 观察原图主体特征、核心商业卖点、自然景深层次、高光色彩与上方/两侧负空间，按 [商业排版与空间层级规范](references/art-direction-and-typography.md) 与 [内置开源字体目录](references/font-catalog.md) 确定：
-   - **文案内容**：提炼贴合画面的主标题 `headline`（必填，建议拆为 `left` 与 `right` 两半以配合左右穿插进场）、前景卖点块 `front_blocks`（0–3 组中英混排卖点）、角标 `top_left_tag` / `top_right_tag` 及底部品牌标语 `bottom_left` / `bottom_right`。用户提供指定文案时逐字保留；未提供时结合主体材质、品类与氛围原创简练商业短句，不编造真实人名、未授权品牌水印或二维码。
+1. **看图并规划 5 维商业排版 JSON（严格遵循“三区极简留白法则”）。** 观察原图主体特征、核心商业卖点、自然景深层次、高光色彩与负空间，按 [商业排版与空间层级规范](references/art-direction-and-typography.md) 与 [内置开源字体目录](references/font-catalog.md) 确定：
+   - **文案内容（少即是多，严禁填满全部槽位）**：整张海报默认只放 **3 个核心视觉文字区**：① 顶部大刊头主标题 `headline`（必填，精炼 1～2 个英文大词或 2～4 个汉字，拆为 `left` 与 `right` 两半）；② **最多 1 组**核心前景卖点块 `front_blocks`（放在人物/商品旁最空旷干净的一侧负空间，或仅用一个左上微型品牌标 `top_left_tag`）；③ 右下角大号中文主标语 `bottom_right`。**默认省略 `top_right_tag` 与 `bottom_left`**，避免四角塞满碎字！用户提供指定文案时逐字保留；未提供时原创简练高阶短句，不编造真实人名、水印或虚假技术参数（严禁把 `"1080P · 60FPS"` 等视频编码字样写进海报画面文案）。
    - **字体风格**：选择匹配的 `font_style` 预设（`editorial`、`luxury`、`beauty`、`streetwear`、`athletic`、`industrial`、`tech3c`、`minimal`、`guochao`），或通过 `fonts` 指定具体内置字体名。
    - **画幅与舞台**：默认省略 `canvas_mode`（即 `"vertical"` 1080×1920 竖屏悬浮舞台卡片）；用户明确要求满屏无边框时填 `"fullbleed"`，明确要求横屏时填 `"widescreen"`。舞台底色 `stage_theme` 按画面明暗选 `"dark"`（默认暗黑棚拍）或 `"apple-gray"`（苹果银灰棚拍）。
    - **空间层级与动效**：默认将大标题置于主体背后的夹心层（`plate-text-back`），卖点与品牌信息置于主体前方悬浮层（`plate-front`）；按品类气质选择进场方式 `entry_style`（`bilateral`、`counter_stack`、`editorial_mask`、`zero_g_scale`）、景深强度 `depth_intensity`（`low`、`medium`、`high`）与动效模式 `motion_style`（`showcase` 含多层玻璃 3D 侧转展开，`subtle` 为柔和悬浮视差）。字段约束见 [输入与运行说明](references/input.md)。
